@@ -33,7 +33,7 @@ private:
     ManagedArray!(T, ownsMemory) memory;
 
 public:
-    alias value this;
+    alias data this;
 
     /**
         Type of the vector.
@@ -458,6 +458,11 @@ unittest {
     }
 }
 
+@("vector-of-char")
+unittest {
+    vector!char test;
+    test ~= 'c';
+}
 
 @("vector-of-vectors")
 unittest {
