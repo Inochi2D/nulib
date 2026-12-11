@@ -5,7 +5,7 @@ copyright "Copyright © 2025, Luna"
 license "BSL-1.0"
 
 // Basic configuration
-toolchainRequirements ldc=">=1.40.0" frontend=">=2.106"
+toolchainRequirements ldc=">=1.40.0" nmc="*" frontend=">=2.106"
 targetPath "out/"
 
 // Implements the base of nulib.

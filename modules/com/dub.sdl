@@ -1,7 +1,7 @@
 name "com"
 description "NuLib COM interface"
 
-toolchainRequirements ldc=">=1.41.0" frontend=">=2.111"
+toolchainRequirements ldc=">=1.41.0" nmc="*" frontend=">=2.111"
 
 targetName "nu.com"
 targetPath "out/"

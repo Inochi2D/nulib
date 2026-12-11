@@ -1,7 +1,7 @@
 name "threading"
 description "NuLib Threading Primitives"
 
-toolchainRequirements ldc=">=1.41.0" frontend=">=2.111"
+toolchainRequirements ldc=">=1.41.0" nmc="*" frontend=">=2.111"
 
 targetName "nu.threading"
 targetPath "out/"
@@ -9,7 +9,7 @@ targetPath "out/"
 dependency "numem" version="*"
 dependency "nulib" path="../../"
 
-dflags "-mv=nulib.threading=src/"
+dflags "-mv=nulib.threading=./"
 
 configuration "library" {
     targetType "staticLibrary"

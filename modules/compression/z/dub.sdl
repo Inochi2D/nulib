@@ -4,7 +4,7 @@ authors "RAD Game Tools" "Valve Software" "Rich Geldreich" "Tenacious Software L
 copyright "Copyright © 2013-2014, RAD Game Tools and Valve Software, Copyright © 2010-2014, Rich Geldreich and Tenacious Software LLC"
 license "MIT"
 
-toolchainRequirements ldc=">=1.41.0" frontend=">=2.111"
+toolchainRequirements ldc=">=1.41.0" nmc="*" frontend=">=2.111"
 
 dependency "numem" version="*"
 
