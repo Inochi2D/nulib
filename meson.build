@@ -1,11 +1,18 @@
 project('nulib', 'd', 'c', version: '0.4.10', meson_version: '>=1.4.0')
-add_global_arguments('--defaultlib=', language: 'd')
+
+add_project_arguments('--defaultlib=', language: 'd')
+add_project_link_arguments('--link-defaultlib-shared=false', language: 'd')
 
 pkgc = import('pkgconfig')
 
 # Dependencies
-numem_dep = dependency('numem', required: true)
-nurt_dep = dependency('nurt', required: true)
+numem_dep = dependency('numem', fallback: ['numem', 'numem_dep'], required: true)
+nurt_dep = dependency('nurt', fallback: ['nurt', 'nurt_dep'], required: true)
+
+# Ensure we're compiling with the correct configs.
+foreach cfg : nurt_dep.get_variable(internal: 'dc_configs').split(';')
+	add_project_arguments('--conf='+cfg, language: 'd')
+endforeach
 
 all_deps = [numem_dep, nurt_dep]
 all_pkgs = []
@@ -134,15 +141,24 @@ nulib_com_lib = library(
 	dependencies: all_deps,
 	install: true,
 )
-nulib_com_dep = declare_dependency(include_directories: nulib_com_inc, link_with: nulib_com_lib)
-all_pkgs += {
-	'name': 'nulib.com',
-	'libraries': [nulib_com_lib],
-	'subdirs': 'd/nulib/com',
-	'description': 'NuLib standard library for D.',
-	'install_srcdir': 'modules/com/src/',
-	'install_dstdir': 'include/d/nulib/com/'
-}
+
+if meson.is_subproject()
+	nulib_dep = declare_dependency(
+		include_directories: nulib_com_inc, 
+		link_with: nulib_com_lib, 
+		dependencies: nulib_dep
+	)
+else
+	nulib_com_dep = declare_dependency(include_directories: nulib_com_inc, link_with: nulib_com_lib)
+	all_pkgs += {
+		'name': 'nulib.com',
+		'libraries': [nulib_com_lib],
+		'subdirs': 'd/nulib/com',
+		'description': 'NuLib standard library for D.',
+		'install_srcdir': 'modules/com/src/',
+		'install_dstdir': 'include/d/nulib/com/'
+	}
+endif
 endif
 
 
@@ -174,18 +190,27 @@ nulib_compression_lib = library(
 	d_module_versions: ['Have_nulib_compression_z'],
 	install: true,
 )
-nulib_compression_dep = declare_dependency(
-	include_directories: nulib_compression_inc, 
-	link_with: nulib_compression_lib
-)
-all_pkgs += {
-	'name': 'nulib.compression',
-	'libraries': [nulib_compression_lib],
-	'subdirs': 'd/nulib/compression',
-	'description': 'NuLib standard library for D.',
-	'install_srcdir': 'modules/compression/src/',
-	'install_dstdir': 'include/d/nulib/compression/'
-}
+
+if meson.is_subproject()
+	nulib_dep = declare_dependency(
+		include_directories: nulib_compression_inc, 
+		link_with: nulib_compression_lib,
+		dependencies: nulib_dep
+	)
+else
+	nulib_compression_dep = declare_dependency(
+		include_directories: nulib_compression_inc, 
+		link_with: nulib_compression_lib
+	)
+	all_pkgs += {
+		'name': 'nulib.compression',
+		'libraries': [nulib_compression_lib],
+		'subdirs': 'd/nulib/compression',
+		'description': 'NuLib standard library for D.',
+		'install_srcdir': 'modules/compression/src/',
+		'install_dstdir': 'include/d/nulib/compression/'
+	}
+endif
 endif
 
 
@@ -209,18 +234,27 @@ nulib_io_lib = library(
 	dependencies: all_deps,
 	install: true,
 )
-nulib_io_dep = declare_dependency(
-	include_directories: nulib_io_inc, 
-	link_with: nulib_io_lib
-)
-all_pkgs += {
-	'name': 'nulib.io',
-	'libraries': [nulib_io_lib],
-	'subdirs': 'd/nulib/io',
-	'description': 'NuLib standard library for D.',
-	'install_srcdir': 'modules/io/src/nulib/',
-	'install_dstdir': 'include/d/nulib/'
-}
+
+if meson.is_subproject()
+	nulib_dep = declare_dependency(
+		include_directories: nulib_io_inc, 
+		link_with: nulib_io_lib,
+		dependencies: nulib_dep
+	)
+else
+	nulib_io_dep = declare_dependency(
+		include_directories: nulib_io_inc, 
+		link_with: nulib_io_lib
+	)
+	all_pkgs += {
+		'name': 'nulib.io',
+		'libraries': [nulib_io_lib],
+		'subdirs': 'd/nulib/io',
+		'description': 'NuLib standard library for D.',
+		'install_srcdir': 'modules/io/src/nulib/',
+		'install_dstdir': 'include/d/nulib/'
+	}
+endif
 endif
 
 
@@ -238,16 +272,18 @@ endif
 #------------------------------------------------------------------------------
 # 								   Installation
 #------------------------------------------------------------------------------
-foreach pkg : all_pkgs
-	pkgc.generate(
-		name: pkg['name'],
-		libraries: pkg['libraries'],
-		subdirs: pkg['subdirs'],
-		version: meson.project_version(),
-		description: pkg['description'],
-	)
-	install_subdir(
-		pkg['install_srcdir'], 
-		install_dir: pkg['install_dstdir']
-	)
-endforeach
+if not meson.is_subproject()
+	foreach pkg : all_pkgs
+		pkgc.generate(
+			name: pkg['name'],
+			libraries: pkg['libraries'],
+			subdirs: pkg['subdirs'],
+			version: meson.project_version(),
+			description: pkg['description'],
+		)
+		install_subdir(
+			pkg['install_srcdir'], 
+			install_dir: pkg['install_dstdir']
+		)
+	endforeach
+endif
