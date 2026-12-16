@@ -98,7 +98,7 @@ nulib_lib = library(
 )
 nulib_dep = declare_dependency(include_directories: nulib_inc, link_with: nulib_lib)
 all_pkgs += {
-	'name': 'nu',
+	'name': 'nulib',
 	'libraries': [nulib_lib],
 	'subdirs': 'd/nulib',
 	'description': 'NuLib standard library for D.',
@@ -136,7 +136,7 @@ nulib_com_lib = library(
 )
 nulib_com_dep = declare_dependency(include_directories: nulib_com_inc, link_with: nulib_com_lib)
 all_pkgs += {
-	'name': 'nu.com',
+	'name': 'nulib.com',
 	'libraries': [nulib_com_lib],
 	'subdirs': 'd/nulib/com',
 	'description': 'NuLib standard library for D.',
@@ -179,7 +179,7 @@ nulib_compression_dep = declare_dependency(
 	link_with: nulib_compression_lib
 )
 all_pkgs += {
-	'name': 'nu.compression',
+	'name': 'nulib.compression',
 	'libraries': [nulib_compression_lib],
 	'subdirs': 'd/nulib/compression',
 	'description': 'NuLib standard library for D.',
@@ -214,7 +214,7 @@ nulib_io_dep = declare_dependency(
 	link_with: nulib_io_lib
 )
 all_pkgs += {
-	'name': 'nu.io',
+	'name': 'nulib.io',
 	'libraries': [nulib_io_lib],
 	'subdirs': 'd/nulib/io',
 	'description': 'NuLib standard library for D.',
