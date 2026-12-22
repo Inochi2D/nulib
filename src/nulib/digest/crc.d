@@ -50,7 +50,7 @@ alias crc64_ecma = crc!(ulong, CRC64_POLYNOMIAL_ECMA);
         The checksum of the given buffer; checksums can be chained
         by passing the result to `crc` in a second iteration.
 */
-T crc(T, T polynomial)(ubyte[] buffer, T crc = 0) @nogc nothrow
+T crc(T, T polynomial)(const(ubyte)[] buffer, T crc = 0) @nogc nothrow
 if (__traits(isIntegral, T) && __traits(isUnsigned, T)) {
     __gshared immutable(T)[256] __crc_table = _nu_gen_crc_table!T(polynomial);
 
@@ -68,7 +68,7 @@ private immutable(T)[256] _nu_gen_crc_table(T)(T polynomial) {
     if (__ctfe) {
         T[256] result;
         T rem;
-        foreach(i; 0..255) {
+        foreach(i; 0..256) {
             rem = i;
             foreach(j; 0..8) {
                 bool isRem1 = rem & 1;
@@ -84,6 +84,11 @@ private immutable(T)[256] _nu_gen_crc_table(T)(T polynomial) {
     } else {
         return typeof(return).init;
     }
+}
+
+@("crc32: null byte")
+unittest {
+    assert(crc32([0]) == 0xd202ef8d);
 }
 
 @("crc32: \"The quick brown fox jumps over the lazy dog\"")
